@@ -32,7 +32,10 @@ export const GROUPS = {
   audio2: { exe: KERNEL, args: seedB(spoofOff('canvas,clientrects,gpu', [AUDIO])) },
   gain: { exe: KERNEL, args: spoofOff('canvas,clientrects,gpu', [GAIN]) },
   gain2: { exe: KERNEL, args: seedB(spoofOff('canvas,clientrects,gpu', [GAIN])) },
-  allgain: { exe: KERNEL, args: spoofOff('gpu', [RECTS, GAIN]) }
+  allgain: { exe: KERNEL, args: spoofOff('gpu', [RECTS, GAIN]) },
+  // Round 4 (released kernel): canvas and ClientRects noise together, audio real (the one combination left).
+  cr: { exe: KERNEL, args: spoofOff('audio,gpu', [RECTS]) },
+  cr2: { exe: KERNEL, args: seedB(spoofOff('audio,gpu', [RECTS])) }
 }
 // What the page itself reads, to see each noise is on: FingerprintJS's audio sum and a canvas hash.
 const PROBE = `(async () => {

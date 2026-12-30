@@ -1,0 +1,53 @@
+# Round 4: the released 159 kernel (prism29): canvas and ClientRects noise on together, audio real (seeds A, B),
+# against all off and the machine's own Google Chrome. One group per machine, 5 runs, Windows Server 2022 and 2025.
+# Results in results-4/.
+name: noise4
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/noise4.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        g: [chrome, off, cr, cr2]
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kernel and fonts
+        shell: pwsh
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          tzutil /s "Pacific Standard Time"
+          New-Item C:\t -ItemType Directory | Out-Null
+          gh release download kernel-159 -R $env:GITHUB_REPOSITORY -p '*.zip' -D C:\t\p
+          Expand-Archive (Get-ChildItem C:\t\p\*.zip).FullName C:\t\k
+          $k = (Get-ChildItem C:\t\k -Recurse -Filter chrome.exe | Select-Object -First 1).FullName
+          gh release download fonts-1 -R $env:GITHUB_REPOSITORY -p '*.zip' -O C:\t\f.zip
+          7z x C:\t\f.zip -oC:\t\f -y | Out-Null
+          $f = (Get-ChildItem C:\t\f -Recurse -Directory -Filter win11 | Select-Object -First 1).Parent.FullName
+          cmd /c mklink /J "$(Split-Path $k)\prism-system-fonts" "$f"
+          if (!(Test-Path "$(Split-Path $k)\prism-system-fonts\win11\base")) { throw 'fonts' }
+          "PRISM_EXE=$k" >> $env:GITHUB_ENV
+          (Get-Item $k).VersionInfo.ProductVersion; (Get-Item 'C:\Program Files\Google\Chrome\Application\chrome.exe').VersionInfo.ProductVersion
+      - name: Fingerprint.com
+        shell: pwsh
+        env: { PAUSE: '45000' }
+        run: |
+          New-Item results-4 -ItemType Directory -Force | Out-Null
+          $g = '${{ matrix.g }}'
+          node noise-check.mjs "results-4/$g-${{ matrix.os }}.txt" "$g,$g,$g,$g,$g"
+      - name: Commit results
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "noise-check"; git config user.email "noise-check@users.noreply.github.com"
+          git add results-4; git commit -m "noise4 ${{ matrix.g }} ${{ matrix.os }}"
+          for ($i = 0; $i -lt 15; $i++) { git pull --rebase origin main; git push origin HEAD:main; if ($LASTEXITCODE -eq 0) { break }; Start-Sleep (Get-Random -Minimum 3 -Maximum 20) }
