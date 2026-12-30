@@ -18,13 +18,21 @@ const NEW = base.n9_kbase
 const spoofOff = (list, extra = []) => [...NEW.filter((a) => !a.startsWith('--disable-spoofing=')), `--disable-spoofing=${list}`, ...extra]
 const AUDIO = '--fingerprinting-audio-noise'
 const RECTS = '--fingerprinting-client-rects-noise'
+const GAIN = '--prism-audio-test=gain'
+const seedB = (args) => args.map((a) => a.startsWith('--fingerprint=') ? '--fingerprint=413902657' : a)
 export const GROUPS = {
   chrome: { exe: CHROME, args: base.real159_s },
   off: { exe: KERNEL, args: NEW },
   audio: { exe: KERNEL, args: spoofOff('canvas,clientrects,gpu', [AUDIO]) },
   canvas: { exe: KERNEL, args: spoofOff('audio,clientrects,gpu') },
   rects: { exe: KERNEL, args: spoofOff('canvas,audio,gpu', [RECTS]) },
-  all: { exe: KERNEL, args: spoofOff('gpu', [AUDIO, RECTS]) }
+  all: { exe: KERNEL, args: spoofOff('gpu', [AUDIO, RECTS]) },
+  // Round 2 (test kernel with --prism-audio-test=gain: the whole buffer scaled a little instead of single moved
+  // samples). Seed B moves the samples away from zero where seed A (the new window's) moves them towards it.
+  audio2: { exe: KERNEL, args: seedB(spoofOff('canvas,clientrects,gpu', [AUDIO])) },
+  gain: { exe: KERNEL, args: spoofOff('canvas,clientrects,gpu', [AUDIO, GAIN]) },
+  gain2: { exe: KERNEL, args: seedB(spoofOff('canvas,clientrects,gpu', [AUDIO, GAIN])) },
+  allgain: { exe: KERNEL, args: spoofOff('gpu', [AUDIO, RECTS, GAIN]) }
 }
 // What the page itself reads, to see each noise is on: FingerprintJS's audio sum and a canvas hash.
 const PROBE = `(async () => {
