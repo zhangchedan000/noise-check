@@ -1,0 +1,6 @@
+cr2     ml=0.0388 tampering=false antidetect=false confidence=high anomaly=0 bot=not_detected os_mismatch=false audio=124.04347776696522 canvas=8dced7ec rect=1029
+cr2     ml=0.0103 tampering=false antidetect=false confidence=high anomaly=0 bot=not_detected os_mismatch=false audio=124.04347776696522 canvas=8dced7ec rect=1029
+cr2     ml=0.0325 tampering=false antidetect=false confidence=high anomaly=0 bot=not_detected os_mismatch=false audio=124.04347776696522 canvas=8dced7ec rect=1029
+cr2     ml=0.0325 tampering=false antidetect=false confidence=high anomaly=0 bot=not_detected os_mismatch=false audio=124.04347776696522 canvas=8dced7ec rect=1029
+cr2     ml=0.0103 tampering=false antidetect=false confidence=high anomaly=0 bot=not_detected os_mismatch=false audio=124.04347776696522 canvas=8dced7ec rect=1029
+DONE
